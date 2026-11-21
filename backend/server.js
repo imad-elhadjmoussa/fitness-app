@@ -9,7 +9,8 @@ const PORT = process.env.PORT || 3000;
 
 const startServer = async () => {
     await connectDB();
-    await WorkoutLog.createIndexes();
+    // syncIndexes drops obsolete indexes (e.g. old {userId, date}) and creates Q2/Q4 indexes
+    await WorkoutLog.syncIndexes();
 
     app.listen(PORT, () => {
         console.log(`Server running on port ${PORT}`);

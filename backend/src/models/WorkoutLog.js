@@ -59,8 +59,11 @@ const workoutLogSchema = new mongoose.Schema(
     }
 );
 
-// Index for retrieving recent workouts per user
-workoutLogSchema.index({ userId: 1, date: -1 });
+// Q2: compound index for last-N by user (filter + sort without loading unrelated docs)
+workoutLogSchema.index(
+    { userId: 1, date: -1, _id: -1 },
+    { name: "recent_by_user_date" }
+);
 
 // Covers the multi-city scan while keeping large optional workout fields out of it.
 workoutLogSchema.index(

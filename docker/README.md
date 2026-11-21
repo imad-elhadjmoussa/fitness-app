@@ -40,7 +40,11 @@ are loopback-only. Named volumes preserve data across container restarts.
 Workout writes are routed by hashed `userId`; the backend requires majority
 acknowledgement and retries transient replica-set elections. The multi-city
 report uses a partial covering index and returns `Server-Timing` for its
-server-side duration. The backend builds its required indexes before listening;
+server-side duration. Recent-workout reads (Q2) use the
+`{ userId: 1, date: -1, _id: -1 }` index plus a summary projection so GPS
+coordinates, heart-rate samples, and photo URLs are not returned; responses
+include `Server-Timing` and `meta.under100ms`. The backend syncs its required
+indexes before listening;
 the first start may wait for index creation on an existing data set.
 The backend is stateless and can run as multiple host processes behind a load
 balancer, all using the same two-router URI and JWT secret. Hashed `userId`

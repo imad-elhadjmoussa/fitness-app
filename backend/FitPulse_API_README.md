@@ -481,12 +481,13 @@ No request body is required.
 
 **Frontend notes**
 
-- `data` is an array of up to 20 workout documents.
-- The array is sorted newest first by `date` (and by `_id` as a tie-breaker if the controller uses the recommended compound sort).
-- A workout may or may not contain `gpsRoute`, `heartRate`, `photos`, or `deviceInfo`.
+- `data` is an array of up to 20 workout **summaries** (same shape for authenticated and public recent endpoints).
+- The query uses index `{ userId: 1, date: -1, _id: -1 }`, sorts newest first, and projects only timeline fields so GPS coordinate arrays, heart-rate samples, and photo URLs are not transferred (NFR: &lt;100 ms, no unrelated fields).
+- Optional summary fields may include `gpsRoute.distance` / `unit`, `heartRate.average` / `maximum`, and `photoCount` (integer) instead of a `photos` array.
 - Check whether an optional field exists before rendering it.
 - Do not assume every workout has the same shape.
 - `count` is the number of documents returned, not necessarily the user's total number of workouts.
+- `meta.durationMs` / `meta.under100ms` and the `Server-Timing: recent-workouts` header report server-side latency.
 
 **Possible errors**
 
@@ -677,21 +678,17 @@ Stores flexible workout documents:
 - Optional device information
 - Other additional workout fields
 
-The workout collection has a compound index on:
+The workout collection uses these indexes for fast reads:
 
 ```javascript
-{ userId: 1, date: -1 }
-```
-
-For consistent ordering when dates match, the recommended index and query sort are:
-
-```javascript
-// Index
+// Q2 recent activities (filter + sort)
 { userId: 1, date: -1, _id: -1 }
 
-// Sort
-{ date: -1, _id: -1 }
+// Q4 multi-city scan (partial; city present)
+{ userId: 1, date: 1, city: 1 }
 ```
+
+Recent-activity queries sort with `{ date: -1, _id: -1 }`, `limit(20)`, and a summary `$project` (no coordinate / sample / photo payloads).
 
 ## 10. Current scope and items not yet implemented
 

@@ -7,6 +7,7 @@ const {
     retryMongoWrite,
     isRetryableMongoError
 } = require("../utils/retryMongoWrite");
+const { findRecentWorkoutSummaries } = require("../utils/recentWorkouts");
 
 // POST: Insert a new workout log
 exports.createWorkout = async (req, res) => {
@@ -183,6 +184,7 @@ exports.getPublicMultiCity = async (_req, res) => {
 // ======================================
 
 exports.getRecentWorkouts = async (req, res) => {
+    const startedAt = performance.now();
     try {
         const { userId } = req.params;
 
@@ -205,21 +207,31 @@ exports.getRecentWorkouts = async (req, res) => {
             });
         }
 
-        // Retrieve last 20 workouts
-        const workouts = await WorkoutLog.find({
-            userId: new mongoose.Types.ObjectId(userId)
-        })
-            .sort({ date: -1, _id: -1 })
-            .limit(20)
-            .lean();
+        // Indexed + projected: under 100 ms, no GPS coords / HR samples / photo URLs
+        const workouts = await findRecentWorkoutSummaries(
+            WorkoutLog,
+            new mongoose.Types.ObjectId(userId),
+            20
+        );
 
+        const durationMs = performance.now() - startedAt;
+        res.set("Server-Timing", `recent-workouts;dur=${durationMs.toFixed(2)}`);
         return res.status(200).json({
             success: true,
             count: workouts.length,
+            meta: {
+                durationMs: Number(durationMs.toFixed(2)),
+                under100ms: durationMs < 100,
+                projection: "summary"
+            },
             data: workouts
         });
 
     } catch (error) {
+        res.set(
+            "Server-Timing",
+            `recent-workouts;dur=${(performance.now() - startedAt).toFixed(2)}`
+        );
         return res.status(500).json({
             success: false,
             message: "Error retrieving workout activities",
@@ -231,6 +243,7 @@ exports.getRecentWorkouts = async (req, res) => {
 // Public read-only summary for coach/admin dashboards. Precise routes,
 // heart-rate samples, and photo URLs are intentionally excluded.
 exports.getPublicRecentWorkouts = async (req, res) => {
+    const startedAt = performance.now();
     try {
         const { userId } = req.params;
 
@@ -253,28 +266,29 @@ exports.getPublicRecentWorkouts = async (req, res) => {
             });
         }
 
-        const workouts = await WorkoutLog.find({
-            userId: new mongoose.Types.ObjectId(userId)
-        })
-            .select("userId workoutType date duration city calories deviceInfo.device deviceInfo.model gpsRoute.distance gpsRoute.unit heartRate.average heartRate.maximum photos")
-            .sort({ date: -1, _id: -1 })
-            .limit(20)
-            .lean();
+        const data = await findRecentWorkoutSummaries(
+            WorkoutLog,
+            new mongoose.Types.ObjectId(userId),
+            20
+        );
 
-        const data = workouts.map((workout) => {
-            const { photos, ...summary } = workout;
-            return {
-                ...summary,
-                photoCount: Array.isArray(photos) ? photos.length : photos ? 1 : 0
-            };
-        });
-
+        const durationMs = performance.now() - startedAt;
+        res.set("Server-Timing", `recent-workouts;dur=${durationMs.toFixed(2)}`);
         return res.status(200).json({
             success: true,
             count: data.length,
+            meta: {
+                durationMs: Number(durationMs.toFixed(2)),
+                under100ms: durationMs < 100,
+                projection: "summary"
+            },
             data
         });
     } catch (error) {
+        res.set(
+            "Server-Timing",
+            `recent-workouts;dur=${(performance.now() - startedAt).toFixed(2)}`
+        );
         return res.status(500).json({
             success: false,
             message: "Error retrieving workout activities",
