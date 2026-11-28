@@ -1,5 +1,6 @@
 import { apiData } from "./client"
 import { workoutToActivity } from "@/lib/mappers"
+import { computeStreaks } from "@/lib/streaks"
 import type {
   Activity,
   AuthPayload,
@@ -7,7 +8,6 @@ import type {
   CreateWorkoutInput,
   DailyStat,
   EngagementStat,
-  Job,
   MultiCityRow,
   RegisterInput,
   StreakRow,
@@ -154,12 +154,30 @@ export async function getCalories(
 
 export async function getLeaderboard(): Promise<StreakRow[]> {
   const users = await getUsers("athlete")
-  return users.map((user) => ({
-    userId: user._id,
-    name: `${user.firstName} ${user.lastName}`.trim(),
-    current: 0,
-    longest: 0,
-  }))
+  const rows = await Promise.all(
+    users.map(async (user) => {
+      // Public summary so athletes can rank peers (protected route is own-only).
+      const workouts = await apiData<Workout[]>(
+        `/api/workouts/public/user/${encodeURIComponent(user._id)}/recent`,
+        { auth: false }
+      )
+      const { current, longest } = computeStreaks(
+        workouts.map((w) =>
+          typeof w.date === "string" ? w.date : new Date(w.date).toISOString()
+        )
+      )
+      return {
+        userId: user._id,
+        name: `${user.firstName} ${user.lastName}`.trim(),
+        current,
+        longest,
+      }
+    })
+  )
+
+  return rows.sort(
+    (a, b) => b.current - a.current || b.longest - a.longest || a.name.localeCompare(b.name)
+  )
 }
 
 export async function getSchemaVariety(): Promise<Activity[]> {
@@ -184,10 +202,6 @@ export async function getMultiCity(): Promise<MultiCityRow[]> {
 }
 
 export async function getEngagement(): Promise<EngagementStat[]> {
-  return []
-}
-
-export async function getJobs(): Promise<Job[]> {
   return []
 }
 

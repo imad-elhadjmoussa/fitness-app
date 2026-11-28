@@ -134,15 +134,6 @@ export interface EngagementStat {
   activeUsers: number
 }
 
-export interface Job {
-  name: string
-  schedule: string
-  lastRun: string
-  durationSec: number | null
-  output: string
-  status: "success" | "retrying" | "failed"
-}
-
 export interface ClusterMemberStatus {
   name: string
   state: string

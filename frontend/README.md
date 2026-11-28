@@ -40,7 +40,7 @@ VITE_API_URL=http://localhost:3000
 2. Sign in.
 3. Athletes can **Log workout**, view timeline, update profile.
 4. Coaches see clients and client timelines.
-5. Analysts see schema variety from live workouts; engagement / multi-city / jobs need mock or future APIs.
+5. Analysts see schema variety from live workouts; engagement / multi-city need mock or future APIs.
 
 ## Mock mode
 

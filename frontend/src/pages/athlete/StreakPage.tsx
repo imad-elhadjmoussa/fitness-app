@@ -32,7 +32,7 @@ export function StreakPage() {
           <p className="eyebrow">Consistency</p>
           <h1 className="page-title">Streak</h1>
           <p className="page-subtitle">
-            Leaderboard lists athletes. Full streak metrics arrive when the analytics API is ready.
+            Your calendar, KPIs, and athlete streak ranking from recent workouts.
           </p>
         </div>
       </header>

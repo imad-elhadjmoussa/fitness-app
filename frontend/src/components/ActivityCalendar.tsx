@@ -77,14 +77,13 @@ export function ActivityCalendar({
       current.setDate(current.getDate() + 1)
     }
 
-    // Calculate current streak (from today backwards)
+    // Current streak: today, or yesterday if today still empty
     currentStreak = 0
-    for (let i = dailyData.length - 1; i >= 0; i--) {
-      if (dailyData[i].count > 0) {
-        currentStreak++
-      } else {
-        break
-      }
+    let i = dailyData.length - 1
+    if (i >= 0 && dailyData[i].count === 0) i--
+    for (; i >= 0; i--) {
+      if (dailyData[i].count > 0) currentStreak++
+      else break
     }
 
     return {
