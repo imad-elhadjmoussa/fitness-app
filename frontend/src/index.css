@@ -37,7 +37,7 @@
   --sidebar-border: oklch(0.9 0 0);
   --sidebar-ring: oklch(0.64 0.19 45);
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Syne Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-serif: ui-serif, Georgia, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --radius: 0.625rem;
@@ -182,6 +182,16 @@
     animation: rise-in 0.35s ease both;
   }
 
+  .page-stack-calories {
+    @apply gap-8;
+    background:
+      radial-gradient(
+        120% 80% at 100% 0%,
+        color-mix(in oklch, var(--primary) 10%, transparent),
+        transparent 55%
+      );
+  }
+
   .page-header {
     @apply flex flex-wrap items-end justify-between gap-4;
   }
@@ -209,6 +219,136 @@
 
   .nav-pill-active {
     @apply bg-sidebar-accent text-sidebar-accent-foreground shadow-sm;
+  }
+
+  /* Full-bleed within main (cancels p-4 / md:p-8) */
+  .page-hero {
+    @apply relative -mx-4 -mt-4 overflow-hidden md:-mx-8 md:-mt-8;
+    min-height: clamp(18rem, 42vw, 24rem);
+    animation: rise-in 0.5s ease both;
+  }
+
+  .page-hero-media {
+    @apply absolute inset-0 size-full object-cover;
+  }
+
+  .page-hero-scrim {
+    @apply absolute inset-0;
+    background:
+      linear-gradient(
+        105deg,
+        oklch(0.14 0.03 45 / 0.92) 0%,
+        oklch(0.18 0.04 45 / 0.78) 42%,
+        oklch(0.22 0.06 45 / 0.45) 100%
+      ),
+      linear-gradient(
+        to top,
+        oklch(0.12 0.02 45 / 0.55) 0%,
+        transparent 45%
+      );
+  }
+
+  .page-hero-content {
+    @apply relative z-10 mx-auto flex h-full w-full max-w-6xl flex-col justify-end gap-5 px-4 py-8 md:px-8 md:py-10;
+  }
+
+  .page-hero-brand {
+    @apply text-sm font-semibold tracking-[0.18em] text-white/80 uppercase;
+    font-family: var(--font-display);
+  }
+
+  .page-hero-kicker {
+    @apply mt-1 text-xs font-medium tracking-[0.12em] uppercase;
+    color: color-mix(in oklch, var(--primary) 70%, white);
+  }
+
+  .page-hero-total {
+    @apply text-5xl font-semibold tracking-tight text-white tabular-nums sm:text-6xl md:text-7xl;
+    font-family: var(--font-display);
+    animation: rise-in 0.55s ease 0.08s both;
+  }
+
+  .page-hero-support {
+    @apply max-w-md text-sm text-white/75 md:text-base;
+  }
+
+  .kpi-stagger > * {
+    animation: rise-in 0.4s ease both;
+  }
+
+  .kpi-stagger > *:nth-child(1) {
+    animation-delay: 0.05s;
+  }
+
+  .kpi-stagger > *:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+
+  .kpi-stagger > *:nth-child(3) {
+    animation-delay: 0.19s;
+  }
+
+  .chart-fade-in {
+    animation: rise-in 0.45s ease 0.15s both;
+  }
+
+  .empty-burn-panel {
+    @apply flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-muted/40 px-6 py-10 text-center;
+  }
+
+  /* Activity Calendar */
+  .activity-cell {
+    @apply size-[10px] rounded-sm transition-all duration-150;
+  }
+
+  .activity-cell-large {
+    @apply size-6 rounded-md transition-all duration-200 cursor-pointer;
+  }
+
+  .activity-cell-0 {
+    @apply bg-muted/60 dark:bg-muted/40;
+  }
+
+  .activity-cell-1 {
+    @apply bg-primary/20;
+  }
+
+  .activity-cell-2 {
+    @apply bg-primary/40;
+  }
+
+  .activity-cell-3 {
+    @apply bg-primary/70;
+  }
+
+  .activity-cell-4 {
+    @apply bg-primary;
+  }
+
+  .activity-cell:hover,
+  .activity-cell-large:hover {
+    @apply scale-110 ring-2 ring-primary/50;
+  }
+
+  /* Activity Tooltip */
+  .activity-tooltip-wrapper {
+    @apply relative;
+  }
+
+  .activity-tooltip {
+    @apply pointer-events-none absolute -top-20 left-1/2 z-50 hidden -translate-x-1/2 whitespace-nowrap rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-lg;
+  }
+
+  .activity-tooltip-wrapper:hover .activity-tooltip {
+    @apply block;
+  }
+
+  .activity-tooltip p:first-child {
+    @apply text-popover-foreground;
+  }
+
+  .activity-tooltip p:last-child {
+    @apply text-xs;
   }
 }
 

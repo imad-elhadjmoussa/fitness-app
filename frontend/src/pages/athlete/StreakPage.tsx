@@ -1,9 +1,11 @@
 import { useMemo } from "react"
 import { useAuth } from "@/context/AuthContext"
 import { useLeaderboard } from "@/hooks/useLeaderboard"
+import { useActivityCalendar } from "@/hooks/useActivityCalendar"
 import { DataState } from "@/components/DataState"
 import { KpiCard } from "@/components/KpiCard"
 import { StreakTable } from "@/components/StreakTable"
+import { ActivityCalendar } from "@/components/ActivityCalendar"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 
@@ -11,6 +13,7 @@ export function StreakPage() {
   const { user } = useAuth()
   const userId = user?._id || ""
   const leaderboard = useLeaderboard()
+  const activityCalendar = useActivityCalendar(userId, 30)
 
   const me = useMemo(
     () => (leaderboard.data ?? []).find((r) => r.userId === userId),
@@ -42,7 +45,8 @@ export function StreakPage() {
         isEmpty={!leaderboard.data?.length}
         emptyMessage="No streak data available."
         loadingFallback={
-          <div className="space-y-3">
+          <div className="space-y-4">
+            <Skeleton className="h-96 w-full" />
             <div className="grid gap-3 sm:grid-cols-3">
               <Skeleton className="h-24" />
               <Skeleton className="h-24" />
@@ -52,6 +56,10 @@ export function StreakPage() {
           </div>
         }
       >
+        <ActivityCalendar
+          activities={activityCalendar.data ?? []}
+        />
+
         <div className="grid gap-3 sm:grid-cols-3">
           <KpiCard title="Current streak" value={me?.current ?? "—"} hint="days" />
           <KpiCard title="Longest streak" value={me?.longest ?? "—"} hint="days" />

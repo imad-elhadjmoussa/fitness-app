@@ -95,16 +95,28 @@ export function CaloriesChart({ data, from, to }: CaloriesChartProps) {
     }))
   }, [data, from, to, today])
 
-  const maxVal = Math.max(0, ...rows.map((r) => r.totalCalories))
+  const activeDays = rows.filter((r) => r.totalCalories > 0)
+  const avgBurn =
+    activeDays.length > 0
+      ? Math.round(
+          activeDays.reduce((sum, r) => sum + r.totalCalories, 0) /
+            activeDays.length
+        )
+      : 0
+
+  const maxVal = Math.max(0, ...rows.map((r) => r.totalCalories), avgBurn)
   // Keep Y scale realistic so a single day doesn't dominate visually
   const yMax = Math.max(500, Math.ceil((maxVal || 400) / 100) * 100)
 
   return (
-    <ChartContainer config={chartConfig} className="aspect-[21/9] w-full min-h-[260px]">
+    <ChartContainer
+      config={chartConfig}
+      className="chart-fade-in aspect-[16/7] w-full min-h-[280px]"
+    >
       <BarChart
         data={rows}
-        margin={{ left: 4, right: 8, top: 12, bottom: 4 }}
-        barCategoryGap="18%"
+        margin={{ left: 4, right: 8, top: 16, bottom: 4 }}
+        barCategoryGap="16%"
       >
         <CartesianGrid
           vertical={false}
@@ -133,10 +145,21 @@ export function CaloriesChart({ data, from, to }: CaloriesChartProps) {
           tick={{ fontSize: 11 }}
           tickFormatter={(v) => (v >= 1000 ? `${v / 1000}k` : String(v))}
         />
-        <ReferenceLine
-          y={0}
-          stroke="var(--border)"
-        />
+        <ReferenceLine y={0} stroke="var(--border)" />
+        {avgBurn > 0 ? (
+          <ReferenceLine
+            y={avgBurn}
+            stroke="var(--chart-2)"
+            strokeDasharray="5 4"
+            strokeWidth={1.5}
+            label={{
+              value: `avg ${avgBurn.toLocaleString()}`,
+              position: "insideTopRight",
+              fill: "var(--muted-foreground)",
+              fontSize: 11,
+            }}
+          />
+        ) : null}
         <ChartTooltip
           cursor={{ fill: "var(--muted)", opacity: 0.45 }}
           content={
@@ -147,7 +170,7 @@ export function CaloriesChart({ data, from, to }: CaloriesChartProps) {
               }}
               formatter={(value) => (
                 <span className="font-medium tabular-nums">
-                  {Number(value).toLocaleString()} kcal
+                  {Number(value).toLocaleString()} kcal burned
                 </span>
               )}
             />
@@ -156,8 +179,8 @@ export function CaloriesChart({ data, from, to }: CaloriesChartProps) {
         <Bar
           dataKey="totalCalories"
           name="Burn"
-          radius={[3, 3, 0, 0]}
-          maxBarSize={18}
+          radius={[4, 4, 0, 0]}
+          maxBarSize={22}
           minPointSize={0}
         >
           {rows.map((row) => (
@@ -165,12 +188,14 @@ export function CaloriesChart({ data, from, to }: CaloriesChartProps) {
               key={row.day}
               fill={
                 row.totalCalories <= 0
-                  ? "color-mix(in oklch, var(--chart-1) 18%, transparent)"
+                  ? "color-mix(in oklch, var(--chart-1) 12%, transparent)"
                   : row.isToday
                     ? "var(--chart-2)"
                     : "var(--color-totalCalories)"
               }
-              opacity={row.totalCalories <= 0 ? 0.55 : 1}
+              opacity={row.totalCalories <= 0 ? 0.4 : 1}
+              stroke={row.isToday ? "var(--chart-2)" : undefined}
+              strokeWidth={row.isToday ? 1 : 0}
             />
           ))}
         </Bar>
