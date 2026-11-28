@@ -65,6 +65,15 @@ export async function apiData<T>(
   path: string,
   init?: RequestInit & { auth?: boolean }
 ): Promise<T> {
+  const { data } = await apiEnvelope<T>(path, init)
+  return data
+}
+
+/** Like apiData, but keeps envelope meta (e.g. Q2 latency). */
+export async function apiEnvelope<T>(
+  path: string,
+  init?: RequestInit & { auth?: boolean }
+): Promise<{ data: T; meta?: ApiEnvelope<T>["meta"]; count?: number }> {
   const envelope = await apiFetch<ApiEnvelope<T> | T>(path, init)
 
   if (
@@ -73,8 +82,9 @@ export async function apiData<T>(
     "data" in envelope &&
     "success" in envelope
   ) {
-    return (envelope as ApiEnvelope<T>).data
+    const e = envelope as ApiEnvelope<T>
+    return { data: e.data, meta: e.meta, count: e.count }
   }
 
-  return envelope as T
+  return { data: envelope as T }
 }

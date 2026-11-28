@@ -1,4 +1,4 @@
-import { apiData } from "./client"
+import { apiData, apiEnvelope } from "./client"
 import { workoutToActivity } from "@/lib/mappers"
 import { computeStreaks } from "@/lib/streaks"
 import type {
@@ -9,6 +9,7 @@ import type {
   DailyStat,
   EngagementStat,
   MultiCityRow,
+  RecentWorkoutsMeta,
   RegisterInput,
   StreakRow,
   User,
@@ -102,21 +103,38 @@ export async function updateUser(
   })
 }
 
+async function fetchRecentWorkouts(userId: string): Promise<{
+  workouts: Workout[]
+  meta?: RecentWorkoutsMeta
+}> {
+  if (isStaticRole(getSessionRole())) {
+    const { data, meta } = await apiEnvelope<Workout[]>(
+      `/api/workouts/public/user/${encodeURIComponent(userId)}/recent`,
+      { auth: false }
+    )
+    return { workouts: data, meta }
+  }
+  const { data, meta } = await apiEnvelope<Workout[]>(
+    `/api/workouts/user/${encodeURIComponent(userId)}/recent`
+  )
+  return { workouts: data, meta }
+}
+
 export async function getActivities(
   userId: string,
   _limit = 20
 ): Promise<Activity[]> {
-  if (isStaticRole(getSessionRole())) {
-    const workouts = await apiData<Workout[]>(
-      `/api/workouts/public/user/${encodeURIComponent(userId)}/recent`,
-      { auth: false }
-    )
-    return workouts.map(workoutToActivity)
-  }
-  const workouts = await apiData<Workout[]>(
-    `/api/workouts/user/${encodeURIComponent(userId)}/recent`
-  )
+  const { workouts } = await fetchRecentWorkouts(userId)
   return workouts.map(workoutToActivity)
+}
+
+/** Timeline / Q2: last-20 summaries + server latency meta. */
+export async function getRecentActivitiesWithMeta(userId: string): Promise<{
+  activities: Activity[]
+  meta?: RecentWorkoutsMeta
+}> {
+  const { workouts, meta } = await fetchRecentWorkouts(userId)
+  return { activities: workouts.map(workoutToActivity), meta }
 }
 
 export async function createWorkout(

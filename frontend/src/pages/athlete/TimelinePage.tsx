@@ -2,10 +2,11 @@ import { useNavigate } from "react-router-dom"
 import { Plus } from "lucide-react"
 import { useRole } from "@/context/RoleContext"
 import { useAuth } from "@/context/AuthContext"
-import { useActivities } from "@/hooks/useActivities"
+import { useTimelineActivities } from "@/hooks/useActivities"
 import { ActivityCard } from "@/components/ActivityCard"
 import { ClientSelector } from "@/components/ClientSelector"
 import { DataState } from "@/components/DataState"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 
@@ -15,7 +16,10 @@ export function TimelinePage() {
   const { user } = useAuth()
   const userId = role === "athlete" ? user?._id || "" : currentUserId
   const { data, isLoading, isError, error, refetch, isFetching } =
-    useActivities(userId, 20)
+    useTimelineActivities(userId)
+
+  const activities = data?.activities
+  const meta = data?.meta
 
   return (
     <div className="page-stack">
@@ -27,6 +31,19 @@ export function TimelinePage() {
             Last 20 workouts
             {role === "coach" ? " for the selected client" : ""}.
           </p>
+          {meta ? (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <Badge variant={meta.under100ms ? "default" : "destructive"}>
+                latency · {meta.durationMs.toFixed(1)} ms ·{" "}
+                {meta.under100ms ? "<100 ms" : "over 100 ms"}
+              </Badge>
+              {meta.projection ? (
+                <Badge variant="secondary">
+                  projection: {meta.projection}
+                </Badge>
+              ) : null}
+            </div>
+          ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {role === "coach" ? <ClientSelector /> : null}
@@ -44,7 +61,7 @@ export function TimelinePage() {
         isError={isError}
         error={error}
         onRetry={() => void refetch()}
-        isEmpty={!data?.length}
+        isEmpty={!activities?.length}
         emptyMessage={
           role === "athlete"
             ? "No workouts yet — log your first session."
@@ -59,7 +76,7 @@ export function TimelinePage() {
         }
       >
         <div className="grid gap-3">
-          {(data ?? []).map((activity) => (
+          {(activities ?? []).map((activity) => (
             <ActivityCard key={activity._id} activity={activity} />
           ))}
         </div>

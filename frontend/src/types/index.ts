@@ -99,12 +99,19 @@ export interface AuthPayload {
   user: User
 }
 
+export interface RecentWorkoutsMeta {
+  durationMs: number
+  under100ms: boolean
+  projection?: string
+}
+
 export interface ApiEnvelope<T> {
   success: boolean
   message?: string
   data: T
   count?: number
   error?: string
+  meta?: RecentWorkoutsMeta
 }
 
 export interface DailyStat {
