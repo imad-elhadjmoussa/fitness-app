@@ -7,7 +7,6 @@ import type {
   ClusterStatus,
   CreateWorkoutInput,
   DailyStat,
-  EngagementStat,
   MultiCityRow,
   RecentWorkoutsMeta,
   RegisterInput,
@@ -217,10 +216,6 @@ export async function getMultiCity(): Promise<MultiCityRow[]> {
   return apiData<MultiCityRow[]>("/api/workouts/public/multi-city", {
     auth: false,
   })
-}
-
-export async function getEngagement(): Promise<EngagementStat[]> {
-  return []
 }
 
 export async function getClusterStatus(

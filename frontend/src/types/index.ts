@@ -136,11 +136,6 @@ export interface MultiCityRow {
   gapHours: number
 }
 
-export interface EngagementStat {
-  day: string
-  activeUsers: number
-}
-
 export interface ClusterMemberStatus {
   name: string
   state: string

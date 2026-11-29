@@ -41,7 +41,6 @@ export const ROLE_NAV: Record<Role, NavItem[]> = {
     { to: "/calories", label: "Calories" },
   ],
   analyst: [
-    { to: "/engagement", label: "Engagement" },
     { to: "/cluster", label: "Cluster monitor" },
     { to: "/multi-city", label: "Multi-city" },
     { to: "/schema-variety", label: "Schema variety" },

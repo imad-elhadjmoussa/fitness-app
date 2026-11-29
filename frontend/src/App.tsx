@@ -10,7 +10,6 @@ import { StreakPage } from "@/pages/athlete/StreakPage"
 import { ProfilePage } from "@/pages/athlete/ProfilePage"
 import { CreateWorkoutPage } from "@/pages/athlete/CreateWorkoutPage"
 import { ClientsPage } from "@/pages/coach/ClientsPage"
-import { EngagementPage } from "@/pages/analyst/EngagementPage"
 import { MultiCityPage } from "@/pages/analyst/MultiCityPage"
 import { SchemaVarietyPage } from "@/pages/analyst/SchemaVarietyPage"
 import { ClusterMonitorPage } from "@/pages/analyst/ClusterMonitorPage"
@@ -34,7 +33,6 @@ export default function App() {
         <Route path="streak" element={<StreakPage />} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="clients" element={<ClientsPage />} />
-        <Route path="engagement" element={<EngagementPage />} />
         <Route path="cluster" element={<ClusterMonitorPage />} />
         <Route path="multi-city" element={<MultiCityPage />} />
         <Route path="schema-variety" element={<SchemaVarietyPage />} />
